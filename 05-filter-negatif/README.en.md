@@ -30,6 +30,23 @@ GROUP BY status ORDER BY status
 
 ![Status distribution before SUM](../images/05-filter-negatif-status.png)
 
+**Prevent it at the source:** restrict `status` up front so odd values cannot get in.
+
+```sql
+-- Option 1: an ENUM type (PostgreSQL)
+CREATE TYPE order_status AS ENUM ('pending', 'shipped', 'completed', 'cancelled');
+ALTER TABLE orders ALTER COLUMN status TYPE order_status USING status::order_status;
+
+-- Option 2: a CHECK constraint (easier to extend with new values)
+ALTER TABLE orders ADD CONSTRAINT orders_status_valid
+  CHECK (status IN ('pending', 'shipped', 'completed', 'cancelled'));
+```
+
+In our test, once the column was an ENUM, `INSERT … 'unknown_status'` was rejected right away:
+`invalid input value for enum order_status: "unknown_status"`. Rows that already hold odd values must be cleaned up
+before the `ALTER`. Note: an ENUM does not solve the whole trap. `<> 'cancelled'` still counts `pending` and
+`shipped`, which may not be revenue yet, plus the negative refund. A positive filter is still required.
+
 **AI Review.** Paste the wrong query into SQL Workspace and click **AI Review (Logic & Struktur)**. AI Review
 also reads Data Catalog metadata (NULL counts, uniqueness, column values) for the columns the query uses. Model:
 qwen3:4b via Ollama, running on-premise on your own server (6 GB GPU).

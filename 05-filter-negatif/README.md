@@ -30,6 +30,23 @@ Muncul `unknown_status`, dan nilai terkecil `completed` adalah -89.99.
 
 ![Sebaran status sebelum SUM](../images/05-filter-negatif-status.png)
 
+**Pencegahan di sumber data:** batasi nilai `status` sejak awal, supaya nilai aneh tidak bisa masuk.
+
+```sql
+-- Pilihan 1: tipe ENUM (PostgreSQL)
+CREATE TYPE order_status AS ENUM ('pending', 'shipped', 'completed', 'cancelled');
+ALTER TABLE orders ALTER COLUMN status TYPE order_status USING status::order_status;
+
+-- Pilihan 2: CHECK constraint (lebih mudah ditambah nilai baru)
+ALTER TABLE orders ADD CONSTRAINT orders_status_valid
+  CHECK (status IN ('pending', 'shipped', 'completed', 'cancelled'));
+```
+
+Di uji kami, setelah kolomnya jadi ENUM, `INSERT … 'unknown_status'` langsung ditolak:
+`invalid input value for enum order_status: "unknown_status"`. Baris yang sudah terlanjur berisi nilai aneh harus
+dibersihkan dulu sebelum `ALTER`. Catatan: ENUM tidak menyelesaikan seluruh jebakan ini. `<> 'cancelled'` tetap
+ikut menghitung `pending` dan `shipped` yang belum tentu pendapatan, juga refund negatif. Filter positif tetap wajib.
+
 **AI Review.** Tempel query yang salah di SQL Workspace, lalu klik **AI Review (Logic & Struktur)**. AI Review
 juga membaca metadata Data Catalog (jumlah NULL, keunikan, nilai kolom) untuk kolom yang dipakai query. Model: qwen3:4b via Ollama,
 berjalan on-premise di server sendiri (GPU 6 GB).
