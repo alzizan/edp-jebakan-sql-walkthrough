@@ -39,6 +39,14 @@ WHERE country = 'Indonesia'
 
 ![NULL check for the NOT IN list](../images/02-not-in-null.png)
 
+**AI Review.** Paste the wrong query into SQL Workspace and click **AI Review (Logic & Struktur)**. AI Review
+also reads Data Catalog metadata (NULL counts, uniqueness, column values) for the columns the query uses. Model:
+qwen3:4b via Ollama, running on-premise on your own server (6 GB GPU).
+
+In our test (3 runs), AI Review named the cause 3 out of 3 times: *"because email has NULL values (2 of 10 rows), email NOT IN (subquery) returns 0 rows"*. One of the three suggested `NOT EXISTS`.
+
+![AI Review result](../images/08-ai-review-02-not-in.png)
+
 ---
 
 [← Case #1](../01-case-urutan-when/README.en.md) · [All cases](../README.en.md) · [Case #3 →](../03-join-kunci-tidak-unik/README.en.md)

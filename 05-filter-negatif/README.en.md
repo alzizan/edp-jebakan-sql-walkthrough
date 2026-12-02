@@ -30,6 +30,14 @@ GROUP BY status ORDER BY status
 
 ![Status distribution before SUM](../images/05-filter-negatif-status.png)
 
+**AI Review.** Paste the wrong query into SQL Workspace and click **AI Review (Logic & Struktur)**. AI Review
+also reads Data Catalog metadata (NULL counts, uniqueness, column values) for the columns the query uses. Model:
+qwen3:4b via Ollama, running on-premise on your own server (6 GB GPU).
+
+In our test (3 runs), AI Review noticed that `<> 'cancelled'` also keeps `unknown_status`, but called the query correct 3 out of 3 times. The -89.99 refund was not mentioned. Which statuses do you think should count as revenue?
+
+![AI Review result](../images/11-ai-review-05-filter.png)
+
 ---
 
 [← Case #4](../04-count-kolom-null/README.en.md) · [All cases](../README.en.md)

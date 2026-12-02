@@ -34,6 +34,14 @@ Also compare the row count before and after the join (34 vs 42).
 
 ![Duplicate join key check](../images/03-join-kunci-duplikat.png)
 
+**AI Review.** Paste the wrong query into SQL Workspace and click **AI Review (Logic & Struktur)**. AI Review
+also reads Data Catalog metadata (NULL counts, uniqueness, column values) for the columns the query uses. Model:
+qwen3:4b via Ollama, running on-premise on your own server (6 GB GPU).
+
+In our test (3 runs), AI Review said *"sku is not unique … rows get repeated"* 2 out of 3 times, and suggested removing the second JOIN 3 out of 3 times.
+
+![AI Review result](../images/09-ai-review-03-join.png)
+
 ---
 
 [← Case #2](../02-not-in-null/README.en.md) · [All cases](../README.en.md) · [Case #4 →](../04-count-kolom-null/README.en.md)
